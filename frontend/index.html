@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supply Chain Intelligence Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js and Date Adapter -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="gradient-bg text-gray-200 min-h-screen">
+    <!-- Header -->
+    <header class="glass-effect p-4 mb-8 sticky top-0 z-50 backdrop-blur-lg">
+        <div class="container mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-shipping-fast text-2xl text-white"></i>
+                <h1 class="text-2xl font-bold text-white">Supply Chain Intelligence</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="status-indicator-wrapper">
+                    <div class="status-indicator status-low pulse-animation"></div>
+                </div>
+                <span class="text-white text-sm font-medium">System Online</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 max-w-screen-2xl">
+        <!-- Main Dashboard Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Input Form Column -->
+            <div class="lg:col-span-4 xl:col-span-3">
+                <div class="glass-effect rounded-2xl p-6 card-hover h-full">
+                    <h2 class="text-xl font-bold text-white mb-6 flex items-center">
+                        <i class="fas fa-cogs mr-3 text-cyan-300"></i> Prediction Parameters
+                    </h2>
+                    <form id="prediction-form" class="space-y-4" novalidate>
+                        <!-- Core Metrics -->
+                        <div class="space-y-4">
+                            <div>
+                                <label for="days-for-shipping-real" class="block text-white text-sm font-medium mb-2 flex items-center"><i class="fas fa-clock w-5 mr-2 text-cyan-400"></i>Days for Shipping (Real)</label>
+                                <input type="number" id="days-for-shipping-real" value="5" class="input-field" required>
+                            </div>
+                            <div>
+                                <label for="days-for-shipment-scheduled" class="block text-white text-sm font-medium mb-2 flex items-center"><i class="fas fa-calendar w-5 mr-2 text-cyan-400"></i>Days for Shipment (Scheduled)</label>
+                                <input type="number" id="days-for-shipment-scheduled" value="3" class="input-field" required>
+                            </div>
+                            <div>
+                                <label for="order-item-quantity" class="block text-white text-sm font-medium mb-2 flex items-center"><i class="fas fa-boxes w-5 mr-2 text-cyan-400"></i>Order Item Quantity</label>
+                                <input type="number" id="order-item-quantity" value="100" class="input-field" required>
+                            </div>
+                            <div>
+                                <label for="delay-days" class="block text-white text-sm font-medium mb-2 flex items-center"><i class="fas fa-exclamation-triangle w-5 mr-2 text-cyan-400"></i>Delay Days</label>
+                                <input type="number" id="delay-days" value="2" class="input-field" required>
+                            </div>
+                        </div>
+
+                        <!-- Location & Product Info -->
+                        <div class="border-t border-white/20 pt-4 mt-6">
+                            <h3 class="text-white font-semibold mb-4">Location & Product Details</h3>
+                            <div class="grid grid-cols-2 gap-3">
+                                <select id="shipping-mode" class="select-field text-sm" required><option value="Standard Class">Standard</option><option value="First Class">First Class</option><option value="Same Day">Same Day</option><option value="Second Class">Second Class</option></select>
+                                <select id="order-country" class="select-field text-sm" required><option value="United States">USA</option><option value="Canada">Canada</option><option value="Mexico">Mexico</option><option value="United Kingdom">UK</option></select>
+                                <input type="text" id="order-city" value="New York" placeholder="City" class="input-field text-sm" required>
+                                <input type="text" id="order-state" value="NY" placeholder="State" class="input-field text-sm" required>
+                                <select id="market" class="select-field text-sm" required><option value="LATAM">LATAM</option><option value="US">US</option><option value="APAC">APAC</option><option value="EU">EU</option></select>
+                                <input type="number" id="product-category-id" value="15" placeholder="Category ID" class="input-field text-sm" required>
+                            </div>
+                            <input type="text" id="department-name" value="Technology" placeholder="Department" class="w-full mt-3 input-field text-sm" required>
+                        </div>
+
+                        <!-- Prediction Buttons -->
+                        <div class="space-y-3 pt-6">
+                            <button type="submit" data-model="logistic" class="btn btn-primary"><i class="fas fa-chart-line mr-2"></i>Logistic Regression</button>
+                            <button type="submit" data-model="hdbscan" class="btn btn-secondary"><i class="fas fa-project-diagram mr-2"></i>HDBSCAN Clustering</button>
+                            <button type="submit" data-model="kmeans" class="btn btn-tertiary"><i class="fas fa-sitemap mr-2"></i>K-Means Clustering</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Results and Visualizations Column -->
+            <div class="lg:col-span-8 xl:col-span-9 space-y-6">
+                <!-- Key Metrics -->
+                <div id="metrics-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Metrics will be populated by JavaScript -->
+                </div>
+
+                <!-- Main Visualization -->
+                <div class="chart-container">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-gray-800"><i class="fas fa-analytics mr-2 text-indigo-600"></i>Prediction Analytics</h3>
+                        <div id="chart-toggles" class="flex space-x-2 hidden">
+                            <button id="risk-chart-btn" class="chart-toggle-btn bg-red-100 text-red-700 hover:bg-red-200">Risk Trend</button>
+                            <button id="factors-chart-btn" class="chart-toggle-btn bg-blue-100 text-blue-700 hover:bg-blue-200">Factor Analysis</button>
+                        </div>
+                    </div>
+                    <div class="relative h-64 md:h-80">
+                        <canvas id="mainChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Secondary Charts & Results -->
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <!-- Secondary Charts -->
+                    <div class="space-y-6">
+                        <div class="chart-container">
+                            <h4 class="text-lg font-semibold text-gray-800 mb-3"><i class="fas fa-pie-chart mr-2 text-green-600"></i>Delivery Probability</h4>
+                            <div class="relative h-52">
+                                <canvas id="distributionChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <h4 class="text-lg font-semibold text-gray-800 mb-3"><i class="fas fa-tachometer-alt mr-2 text-orange-600"></i>Performance Metrics</h4>
+                            <div class="relative h-52">
+                                <canvas id="performanceChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Results Display -->
+                    <div id="results-container" class="glass-effect rounded-2xl p-6 card-hover h-full">
+                        <h3 class="text-xl font-bold text-white mb-4"><i class="fas fa-brain mr-2 text-cyan-300"></i>AI Predictions & Insights</h3>
+                        <div id="prediction-results" class="text-white">
+                            <p class="text-white/70 text-center mt-8">Select a prediction model to see results and insights...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="visualization.js" defer></script>
+    <script src="script.js" type="module" defer></script>
+</body>
+</html>
